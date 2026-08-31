@@ -1,5 +1,7 @@
 # WCA Database Analysis
 
+[![Tests](https://github.com/shihaab453/wca-analysis/actions/workflows/tests.yml/badge.svg)](https://github.com/shihaab453/wca-analysis/actions/workflows/tests.yml)
+
 An analysis project built on the [World Cube Association](https://www.worldcubeassociation.org/) results database, covering every official Rubik's Cube competition and competitor on record. The project is structured as three notebooks of increasing difficulty, each answering a set of concrete questions about the data rather than just exploring it.
 
 The goal wasn't just to produce charts. Several questions turned up real data quality bugs in the raw export and results that contradicted the "obvious" answer once tested properly, both of which are documented inline where they happened.
@@ -51,13 +53,25 @@ wca-analysis/
 │   ├── 02_intermediate.ipynb
 │   └── 03_advanced.ipynb
 ├── src/
-│   └── wca_data.py       # shared loaders for the WCA TSV export
-├── outputs/               # exported chart images used in this README
-├── data/raw/              # WCA export, not tracked in git (see Setup)
+│   └── wca_data.py        # shared loaders for the WCA TSV export
+├── tests/
+│   └── test_wca_data.py   # unit tests for src/wca_data.py, run in CI
+├── .github/workflows/
+│   └── tests.yml           # runs the test suite on every push
+├── outputs/                # exported chart images used in this README
+├── data/raw/                # WCA export, not tracked in git (see Setup)
 └── requirements.txt
 ```
 
 Each notebook question follows a fixed three-cell format: a markdown cell stating the problem, a code cell with the solution, and a markdown cell explaining both what the code does and why the results look the way they do.
+
+## Tests
+
+`src/wca_data.py` has a small `pytest` suite (`tests/test_wca_data.py`) that runs automatically on every push via GitHub Actions. It doesn't use the real WCA export (that's 1.5GB and gitignored, so it isn't available in CI); instead each test builds a tiny fake export folder and checks the loader functions against it, specifically locking in the two data quality bugs found while building this project (duplicate `persons` rows per competitor, and `event_id` silently getting parsed as a mix of `int`/`str` on large files) so they can't silently come back.
+
+```bash
+.venv/Scripts/python -m pytest -v
+```
 
 ## Setup
 
