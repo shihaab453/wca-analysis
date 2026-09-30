@@ -3,3 +3,4 @@ data/
 __pycache__/
 notebooks/01_exploration.ipynb
 .venv/
+media/
